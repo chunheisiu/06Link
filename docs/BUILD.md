@@ -52,6 +52,8 @@ python3 scripts/build.py --check-inputs
 
 修改签名时，同步更新 alias 与证书 SHA-256；更换认证材料时，更新 `file_assets` 中对应文件的 SHA-256。签名密码从本地文件读取。构建会检查材料完整性，缺失时给出错误提示。密钥、密码和认证文件不应提交到仓库。
 
+Fork 若需与上游保持 `project.json` 一致，可将本机正式证书 SHA-256 写入被 Git 忽略的 `project.local.json`（见仓库根目录 `project.local.json.example`），或通过环境变量 `SIXLINK_SIGNING_CERT_SHA256` 覆盖。GitHub Actions 用法见 [FORK_RELEASE.md](FORK_RELEASE.md)。
+
 ## Gradle 与 IDE
 
 ```sh
