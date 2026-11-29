@@ -84,6 +84,33 @@ def inside(root, rel):
     return path
 
 
+SIGNING_OVERRIDE_KEYS = (
+    'signing_certificate_sha256',
+    'signing_alias',
+    'signing_keystore',
+    'signing_password_file',
+)
+
+
+def apply_local_config(root, config):
+    """Merge gitignored project.local.json and release signing env overrides."""
+    local = root / 'project.local.json'
+    if local.is_file():
+        overlay = json.loads(local.read_text(encoding='utf-8'))
+        if not isinstance(overlay, dict):
+            raise ValueError('project.local.json must be a JSON object')
+        unknown = set(overlay) - set(SIGNING_OVERRIDE_KEYS)
+        if unknown:
+            raise ValueError('project.local.json allows only signing fields: ' + ', '.join(sorted(unknown)))
+        config.update({key: overlay[key] for key in SIGNING_OVERRIDE_KEYS if key in overlay})
+    override = os.environ.get('SIXLINK_SIGNING_CERT_SHA256', '').strip().lower()
+    if override:
+        if not re.fullmatch(r'[0-9a-f]{64}', override):
+            raise ValueError('SIXLINK_SIGNING_CERT_SHA256 must be 64 lowercase hex digits')
+        config['signing_certificate_sha256'] = override
+    return config
+
+
 def load_config(root):
     config = json.loads((root / 'project.json').read_text(encoding='utf-8'))
     if config['schema'] != 3 or 'baseline' in config or 'method_patches' in config:
@@ -92,6 +119,7 @@ def load_config(root):
         raise ValueError('Invalid version name')
     if not isinstance(config['version_code'], int) or config['version_code'] <= 0:
         raise ValueError('Invalid version code')
+    config = apply_local_config(root, config)
     return config
 
 
