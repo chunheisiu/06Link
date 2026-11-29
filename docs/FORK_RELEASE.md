@@ -44,7 +44,9 @@ Alternatively set `SIXLINK_SIGNING_CERT_SHA256` for a one-off build.
 
 ## GitHub Actions secrets
 
-In the fork repo: **Settings → Secrets and variables → Actions → New repository secret**
+In the fork repo, add secrets under **Settings → Environments → release** (recommended), or as repository secrets under **Actions → Secrets**. The workflow uses the `release` environment.
+
+**Environment → release → Environment secrets:**
 
 | Secret | Value |
 | --- | --- |
