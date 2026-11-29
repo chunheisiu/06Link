@@ -143,6 +143,8 @@
 
 .field private final e01Backlog:Lcom/shilapi/xcertplay/E01BacklogRecovery;
 
+.field private e01InputStamp:Ljava/lang/Object;
+
 .field private e01ReceivedNs:J
 
 .field private final height:I
@@ -349,6 +351,8 @@
     const/4 p6, 0x0
 
     invoke-direct {p3, p6, p6, p4, p5}, Lcom/shilapi/xcertplay/media/VideoDecodeQueue;-><init>(IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    iput p1, p3, Lcom/shilapi/xcertplay/media/VideoDecodeQueue;->e01ScreenType:I
 
     iput-object p3, p0, Lcom/shilapi/xcertplay/media/VideoDecoder;->queue:Lcom/shilapi/xcertplay/media/VideoDecodeQueue;
 
@@ -2157,7 +2161,8 @@
 
     move-result v9
 
-    invoke-static {v8}, Lcom/shilapi/xcertplay/E01SmoothVideo;->inputEnd(Landroid/media/MediaCodec;)V
+    iget-object v3, v0, Lcom/shilapi/xcertplay/media/VideoDecoder;->e01InputStamp:Ljava/lang/Object;
+    invoke-static {v8, v9, v3}, Lcom/shilapi/xcertplay/E01SmoothVideo;->inputEnd(Landroid/media/MediaCodec;ILjava/lang/Object;)V
 
     iget-boolean v1, v0, Lcom/shilapi/xcertplay/media/VideoDecoder;->running:Z
 
@@ -2857,6 +2862,12 @@
 
     if-eqz v2, :cond_4
 
+    move-object v2, v0
+    check-cast v2, Lcom/shilapi/xcertplay/media/VideoJob$Frame;
+    iget-object v2, v2, Lcom/shilapi/xcertplay/media/VideoJob$Frame;->e01TimingStamp:Ljava/lang/Object;
+    iput-object v2, p0, Lcom/shilapi/xcertplay/media/VideoDecoder;->e01InputStamp:Ljava/lang/Object;
+    invoke-static {v2}, Lcom/shilapi/xcertplay/E01SmoothVideo;->frameTaken(Ljava/lang/Object;)V
+
     iget-object v2, p0, Lcom/shilapi/xcertplay/media/VideoDecoder;->referenceChain:Lcom/shilapi/xcertplay/media/VideoReferenceChain;
 
     invoke-virtual {v2}, Lcom/shilapi/xcertplay/media/VideoReferenceChain;->getNeedsKeyFrame()Z
@@ -2867,15 +2878,21 @@
 
     iget-object v2, p0, Lcom/shilapi/xcertplay/media/VideoDecoder;->e01Backlog:Lcom/shilapi/xcertplay/E01BacklogRecovery;
 
+    move-object v4, v0
+
+    check-cast v4, Lcom/shilapi/xcertplay/media/VideoJob$Frame;
+
+    invoke-virtual {v2, v4}, Lcom/shilapi/xcertplay/E01BacklogRecovery;->needsSnapshot(Lcom/shilapi/xcertplay/media/VideoJob$Frame;)Z
+
+    move-result v3
+
+    if-eqz v3, :cond_3
+
     iget-object v3, p0, Lcom/shilapi/xcertplay/media/VideoDecoder;->queue:Lcom/shilapi/xcertplay/media/VideoDecodeQueue;
 
     invoke-virtual {v3}, Lcom/shilapi/xcertplay/media/VideoDecodeQueue;->e01BacklogAfterCurrent()Lcom/shilapi/xcertplay/E01BacklogRecovery$Snapshot;
 
     move-result-object v3
-
-    move-object v4, v0
-
-    check-cast v4, Lcom/shilapi/xcertplay/media/VideoJob$Frame;
 
     invoke-virtual {v2, v3, v4}, Lcom/shilapi/xcertplay/E01BacklogRecovery;->check(Lcom/shilapi/xcertplay/E01BacklogRecovery$Snapshot;Lcom/shilapi/xcertplay/media/VideoJob$Frame;)Z
 
