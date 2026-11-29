@@ -322,6 +322,10 @@
 
 .field private deviceBtMac:Ljava/lang/String;
 
+.field private volatile e01ClimateWire:Lcom/shilapi/xcertplay/E01ClimateWire;
+
+.field private e01WirelessTransport:Z
+
 .field private encBuf:[B
 
 .field private eventCipher:Lcom/shilapi/xcertplay/airplay/ControlCipher;
@@ -1101,7 +1105,7 @@
 
     move-result v1
 
-    if-nez v1, :cond_15
+    if-nez v1, :cond_16
 
     .line 475
     :cond_4
@@ -1316,7 +1320,7 @@
 
     const-string v6, "application/x-apple-binary-plist"
 
-    if-eqz v2, :cond_10
+    if-eqz v2, :cond_11
 
     .line 491
     sget-object v1, Lcom/shilapi/xcertplay/airplay/AirPlayInfoPlist;->INSTANCE:Lcom/shilapi/xcertplay/airplay/AirPlayInfoPlist;
@@ -1333,6 +1337,15 @@
 
     move-result-object v1
 
+    iget-object v2, v0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->e01ClimateWire:Lcom/shilapi/xcertplay/E01ClimateWire;
+
+    if-eqz v2, :cond_a
+
+    invoke-virtual {v2, v1}, Lcom/shilapi/xcertplay/E01ClimateWire;->describe(Ljava/util/Map;)Ljava/util/Map;
+
+    move-result-object v1
+
+    :cond_a
     .line 492
     invoke-virtual/range {p1 .. p1}, Lcom/shilapi/xcertplay/airplay/RtspMessage$Request;->getBody()[B
 
@@ -1340,17 +1353,17 @@
 
     array-length v2, v2
 
-    if-nez v2, :cond_a
+    if-nez v2, :cond_b
 
     const/4 v2, 0x1
 
     goto :goto_1
 
-    :cond_a
+    :cond_b
     const/4 v2, 0x0
 
     :goto_1
-    if-nez v2, :cond_b
+    if-nez v2, :cond_c
 
     .line 494
     :try_start_0
@@ -1413,7 +1426,7 @@
     invoke-static {v0, v2, v3, v4, v5}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->debugLog$default(Lcom/shilapi/xcertplay/airplay/AirPlaySession;Ljava/lang/String;ZILjava/lang/Object;)V
 
     .line 502
-    :cond_b
+    :cond_c
     const-string v2, "features"
 
     invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
@@ -1429,17 +1442,17 @@
 
     instance-of v9, v7, Ljava/util/List;
 
-    if-eqz v9, :cond_c
+    if-eqz v9, :cond_d
 
     check-cast v7, Ljava/util/List;
 
     goto :goto_3
 
-    :cond_c
+    :cond_d
     move-object v7, v5
 
     :goto_3
-    if-eqz v7, :cond_d
+    if-eqz v7, :cond_e
 
     invoke-interface {v7}, Ljava/util/List;->size()I
 
@@ -1447,7 +1460,7 @@
 
     goto :goto_4
 
-    :cond_d
+    :cond_e
     const/4 v7, 0x0
 
     .line 504
@@ -1460,17 +1473,17 @@
 
     instance-of v10, v9, Ljava/util/List;
 
-    if-eqz v10, :cond_e
+    if-eqz v10, :cond_f
 
     check-cast v9, Ljava/util/List;
 
     goto :goto_5
 
-    :cond_e
+    :cond_f
     move-object v9, v5
 
     :goto_5
-    if-eqz v9, :cond_f
+    if-eqz v9, :cond_10
 
     invoke-interface {v9}, Ljava/util/List;->size()I
 
@@ -1478,7 +1491,7 @@
 
     goto :goto_6
 
-    :cond_f
+    :cond_10
     const/4 v9, 0x0
 
     :goto_6
@@ -1567,7 +1580,7 @@
     return-object v9
 
     .line 512
-    :cond_10
+    :cond_11
     invoke-virtual/range {p1 .. p1}, Lcom/shilapi/xcertplay/airplay/RtspMessage$Request;->getMethod()Ljava/lang/String;
 
     move-result-object v2
@@ -1578,7 +1591,7 @@
 
     move-result v2
 
-    if-eqz v2, :cond_11
+    if-eqz v2, :cond_12
 
     const-string v2, "/command"
 
@@ -1586,7 +1599,7 @@
 
     move-result v2
 
-    if-eqz v2, :cond_11
+    if-eqz v2, :cond_12
 
     invoke-direct/range {p0 .. p1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->handleCommand(Lcom/shilapi/xcertplay/airplay/RtspMessage$Request;)Lcom/shilapi/xcertplay/airplay/RtspMessage$Response;
 
@@ -1595,7 +1608,7 @@
     return-object v1
 
     .line 513
-    :cond_11
+    :cond_12
     invoke-virtual/range {p1 .. p1}, Lcom/shilapi/xcertplay/airplay/RtspMessage$Request;->getMethod()Ljava/lang/String;
 
     move-result-object v2
@@ -1604,7 +1617,7 @@
 
     move-result v2
 
-    if-eqz v2, :cond_14
+    if-eqz v2, :cond_15
 
     const-string v2, "/feedback"
 
@@ -1612,7 +1625,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_14
+    if-eqz v1, :cond_15
 
     .line 514
     invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
@@ -1628,7 +1641,7 @@
 
     cmp-long v13, v9, v11
 
-    if-ltz v13, :cond_12
+    if-ltz v13, :cond_13
 
     .line 516
     iput-wide v1, v0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->lastTimingLogMs:J
@@ -1663,14 +1676,14 @@
     invoke-static {v0, v1, v3, v4, v5}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->debugLog$default(Lcom/shilapi/xcertplay/airplay/AirPlaySession;Ljava/lang/String;ZILjava/lang/Object;)V
 
     .line 519
-    :cond_12
+    :cond_13
     iget-object v1, v0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->media:Lcom/shilapi/xcertplay/airplay/AirPlayMediaHandler;
 
     invoke-interface {v1, v0}, Lcom/shilapi/xcertplay/airplay/AirPlayMediaHandler;->onFeedback(Lcom/shilapi/xcertplay/airplay/AirPlaySession;)Ljava/util/Map;
 
     move-result-object v1
 
-    if-nez v1, :cond_13
+    if-nez v1, :cond_14
 
     .line 521
     new-instance v5, Lcom/shilapi/xcertplay/airplay/RtspMessage$Response;
@@ -1692,7 +1705,7 @@
     return-object v5
 
     .line 523
-    :cond_13
+    :cond_14
     new-instance v2, Lcom/shilapi/xcertplay/airplay/RtspMessage$Response;
 
     .line 524
@@ -1729,7 +1742,7 @@
     return-object v6
 
     .line 529
-    :cond_14
+    :cond_15
     new-instance v5, Lcom/shilapi/xcertplay/airplay/RtspMessage$Response;
 
     const/16 v11, 0x1d
@@ -1749,10 +1762,10 @@
     return-object v5
 
     .line 469
-    :cond_15
+    :cond_16
     iget-object v1, v0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->wirelessPeers:Lcom/shilapi/xcertplay/E01WirelessPeers;
 
-    if-eqz v1, :cond_16
+    if-eqz v1, :cond_17
 
     iget-object v2, v0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->peerAddress:Ljava/net/InetAddress;
 
@@ -1762,7 +1775,7 @@
 
     move-result v1
 
-    if-nez v1, :cond_16
+    if-nez v1, :cond_17
 
     invoke-static {}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->busyResponse()Lcom/shilapi/xcertplay/airplay/RtspMessage$Response;
 
@@ -1770,7 +1783,7 @@
 
     return-object v1
 
-    :cond_16
+    :cond_17
     iget-object v1, v0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->listener:Lcom/shilapi/xcertplay/airplay/AirPlaySessionListener;
 
     invoke-interface {v1, v0}, Lcom/shilapi/xcertplay/airplay/AirPlaySessionListener;->onSessionActive(Lcom/shilapi/xcertplay/airplay/AirPlaySession;)V
@@ -2844,6 +2857,15 @@
 
     move-result-object v0
 
+    iget-object v3, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->e01ClimateWire:Lcom/shilapi/xcertplay/E01ClimateWire;
+
+    if-eqz v3, :cond_14
+
+    invoke-virtual {v3, v5, v0}, Lcom/shilapi/xcertplay/E01ClimateWire;->negotiate(Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+
+    move-result-object v0
+
+    :cond_14
     .line 603
     const-string/jumbo v3, "videoPlayback"
 
@@ -3373,18 +3395,25 @@
 
     .line 702
     :goto_0
+    iget-object v2, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->e01ClimateWire:Lcom/shilapi/xcertplay/E01ClimateWire;
+
+    if-eqz v2, :cond_0
+
+    invoke-virtual {v2, v1}, Lcom/shilapi/xcertplay/E01ClimateWire;->teardown(Ljava/lang/Object;)V
+
+    :cond_0
     invoke-static {v1}, Lcom/shilapi/xcertplay/airplay/AirPlaySessionKt;->teardownStreamTypes(Ljava/lang/Object;)Ljava/util/List;
 
     move-result-object v2
 
-    if-nez v2, :cond_0
+    if-nez v2, :cond_1
 
     .line 705
     const-string v3, "all"
 
     goto :goto_1
 
-    :cond_0
+    :cond_1
     move-object v3, v2
 
     :goto_1
@@ -3470,7 +3499,7 @@
 
     invoke-direct {p0, p1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->trace(Ljava/lang/String;)V
 
-    if-nez v2, :cond_2
+    if-nez v2, :cond_3
 
     .line 711
     iget-object p1, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->activeStreams:Ljava/util/LinkedHashSet;
@@ -3493,7 +3522,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_1
+    if-eqz v0, :cond_2
 
     invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -3513,7 +3542,7 @@
     goto :goto_2
 
     .line 712
-    :cond_1
+    :cond_2
     iget-object p1, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->activeStreams:Ljava/util/LinkedHashSet;
 
     invoke-virtual {p1}, Ljava/util/LinkedHashSet;->clear()V
@@ -3521,7 +3550,7 @@
     goto :goto_4
 
     .line 714
-    :cond_2
+    :cond_3
     check-cast v2, Ljava/lang/Iterable;
 
     .line 978
@@ -3529,13 +3558,13 @@
 
     move-result-object p1
 
-    :cond_3
+    :cond_4
     :goto_3
     invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
 
     move-result v0
 
-    if-eqz v0, :cond_4
+    if-eqz v0, :cond_5
 
     invoke-interface {p1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -3558,7 +3587,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_3
+    if-eqz v1, :cond_4
 
     iget-object v1, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->media:Lcom/shilapi/xcertplay/airplay/AirPlayMediaHandler;
 
@@ -3567,7 +3596,7 @@
     goto :goto_3
 
     .line 716
-    :cond_4
+    :cond_5
     :goto_4
     iget-object p1, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->activeStreams:Ljava/util/LinkedHashSet;
 
@@ -3581,12 +3610,12 @@
 
     move-result p1
 
-    if-nez p1, :cond_5
+    if-nez p1, :cond_6
 
     iput v4, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->clusterStream:I
 
     .line 717
-    :cond_5
+    :cond_6
     new-instance v5, Lcom/shilapi/xcertplay/airplay/RtspMessage$Response;
 
     const/16 p1, 0xc8
@@ -5533,14 +5562,14 @@
 
     move-result v10
 
-    if-nez v10, :cond_5
+    if-nez v10, :cond_6
 
     .line 829
     invoke-virtual {v0, v9}, Ljava/io/BufferedInputStream;->read([B)I
 
     move-result v10
 
-    if-ltz v10, :cond_5
+    if-ltz v10, :cond_6
 
     .line 831
     iget-object v11, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventCipher:Lcom/shilapi/xcertplay/airplay/ControlCipher;
@@ -5617,7 +5646,7 @@
 
     move-result v12
 
-    if-eqz v12, :cond_4
+    if-eqz v12, :cond_5
 
     invoke-interface {v7}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
@@ -5636,7 +5665,7 @@
 
     move-result v13
 
-    if-nez v13, :cond_1
+    if-nez v13, :cond_2
 
     invoke-virtual {v12}, Lcom/shilapi/xcertplay/airplay/RtspMessage$Request;->getMethod()Ljava/lang/String;
 
@@ -5648,12 +5677,45 @@
 
     move-result v13
 
-    if-eqz v13, :cond_2
+    if-eqz v13, :cond_3
+
+    :cond_2
+    invoke-static {v2}, Lcom/shilapi/xcertplay/E01SwipeTiming;->awaitingReply(Ljava/lang/Object;)Z
+
+    move-result v13
+
+    if-eqz v13, :cond_1
+
+    invoke-virtual {v12}, Lcom/shilapi/xcertplay/airplay/RtspMessage$Request;->getHeaders()Ljava/util/Map;
+
+    move-result-object v13
+
+    const-string v14, "cseq"
+
+    invoke-interface {v13, v14}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v13
+
+    check-cast v13, Ljava/lang/String;
+
+    if-eqz v13, :cond_1
+
+    invoke-static {v13}, Lkotlin/text/StringsKt;->toIntOrNull(Ljava/lang/String;)Ljava/lang/Integer;
+
+    move-result-object v13
+
+    if-eqz v13, :cond_1
+
+    invoke-virtual {v13}, Ljava/lang/Integer;->intValue()I
+
+    move-result v13
+
+    invoke-static {v2, v13}, Lcom/shilapi/xcertplay/E01SwipeTiming;->reply(Ljava/lang/Object;I)V
 
     goto :goto_1
 
     .line 846
-    :cond_2
+    :cond_3
     invoke-virtual {v12}, Lcom/shilapi/xcertplay/airplay/RtspMessage$Request;->getMethod()Ljava/lang/String;
 
     move-result-object v13
@@ -5674,11 +5736,11 @@
 
     check-cast v3, Ljava/lang/String;
 
-    if-nez v3, :cond_3
+    if-nez v3, :cond_4
 
     const-string v3, "-"
 
-    :cond_3
+    :cond_4
     invoke-virtual {v12}, Lcom/shilapi/xcertplay/airplay/RtspMessage$Request;->getBody()[B
 
     move-result-object v15
@@ -5800,7 +5862,7 @@
 
     throw v0
 
-    :cond_4
+    :cond_5
     move-object v7, v10
 
     goto/16 :goto_0
@@ -5835,7 +5897,7 @@
     .catchall {:try_start_4 .. :try_end_4} :catchall_1
 
     .line 863
-    :cond_5
+    :cond_6
     :goto_2
     const-string v0, "airplay event connection closed"
 
@@ -5850,12 +5912,12 @@
     .line 864
     iget-object v0, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventSocket:Ljava/net/Socket;
 
-    if-ne v0, v2, :cond_6
+    if-ne v0, v2, :cond_7
 
     iput-object v13, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventSocket:Ljava/net/Socket;
 
     .line 865
-    :cond_6
+    :cond_7
     iput-object v13, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventCipher:Lcom/shilapi/xcertplay/airplay/ControlCipher;
 
     .line 866
@@ -5872,7 +5934,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_9
+    if-nez v0, :cond_a
 
     :goto_3
     invoke-virtual {v1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->close()V
@@ -5895,7 +5957,7 @@
 
     move-result v3
 
-    if-nez v3, :cond_7
+    if-nez v3, :cond_8
 
     const-string/jumbo v3, "xcertplay-usb"
 
@@ -5908,7 +5970,7 @@
     .catchall {:try_start_5 .. :try_end_5} :catchall_1
 
     .line 863
-    :cond_7
+    :cond_8
     const-string v0, "airplay event connection closed"
 
     const/4 v4, 0x2
@@ -5922,12 +5984,12 @@
     .line 864
     iget-object v0, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventSocket:Ljava/net/Socket;
 
-    if-ne v0, v2, :cond_8
+    if-ne v0, v2, :cond_9
 
     iput-object v13, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventSocket:Ljava/net/Socket;
 
     .line 865
-    :cond_8
+    :cond_9
     iput-object v13, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventCipher:Lcom/shilapi/xcertplay/airplay/ControlCipher;
 
     .line 866
@@ -5944,11 +6006,11 @@
 
     move-result v0
 
-    if-nez v0, :cond_9
+    if-nez v0, :cond_a
 
     goto :goto_3
 
-    :cond_9
+    :cond_a
     :goto_4
     return-void
 
@@ -5967,12 +6029,12 @@
     .line 864
     iget-object v3, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventSocket:Ljava/net/Socket;
 
-    if-ne v3, v2, :cond_a
+    if-ne v3, v2, :cond_b
 
     iput-object v13, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventSocket:Ljava/net/Socket;
 
     .line 865
-    :cond_a
+    :cond_b
     iput-object v13, v1, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventCipher:Lcom/shilapi/xcertplay/airplay/ControlCipher;
 
     .line 866
@@ -5987,11 +6049,11 @@
 
     move-result v2
 
-    if-nez v2, :cond_b
+    if-nez v2, :cond_c
 
     invoke-virtual {v1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->close()V
 
-    :cond_b
+    :cond_c
     goto :goto_7
 
     :goto_6
@@ -6195,8 +6257,43 @@
     return-void
 .end method
 
+.method private final sendCommand(Ljava/util/Map;J)Z
+    .locals 2
+
+    const-string v0, "command"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 212
+    iget-object v0, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventWriteLock:Ljava/lang/Object;
+
+    monitor-enter v0
+
+    const-string v1, ""
+
+    .line 213
+    :try_start_0
+    invoke-direct {p0, p1, v1, p2, p3}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendCommandLocked(Ljava/util/Map;Ljava/lang/String;J)Z
+
+    move-result p1
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+
+    .line 212
+    monitor-exit v0
+
+    return p1
+
+    :catchall_0
+    move-exception p1
+
+    monitor-exit v0
+
+    throw p1
+.end method
+
 .method private final sendCommandLocked(Ljava/util/Map;Ljava/lang/String;)Z
-    .locals 9
+    .locals 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -6209,6 +6306,18 @@
             ")Z"
         }
     .end annotation
+
+    const-wide/16 v0, 0x0
+
+    invoke-direct {p0, p1, p2, v0, v1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendCommandLocked(Ljava/util/Map;Ljava/lang/String;J)Z
+
+    move-result p1
+
+    return p1
+.end method
+
+.method private final sendCommandLocked(Ljava/util/Map;Ljava/lang/String;J)Z
+    .locals 9
 
     .line 236
     iget-object v0, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventSocket:Ljava/net/Socket;
@@ -6301,13 +6410,22 @@
     .line 247
     invoke-virtual {v0}, Ljava/net/Socket;->getOutputStream()Ljava/io/OutputStream;
 
-    move-result-object v0
+    move-result-object v3
 
+    const-wide/16 v7, 0x0
+
+    cmp-long v5, p3, v7
+
+    if-eqz v5, :cond_2
+
+    invoke-static {p3, p4, v0, v6}, Lcom/shilapi/xcertplay/E01SwipeTiming;->command(JLjava/lang/Object;I)V
+
+    :cond_2
     .line 248
-    invoke-virtual {v0, p2}, Ljava/io/OutputStream;->write([B)V
+    invoke-virtual {v3, p2}, Ljava/io/OutputStream;->write([B)V
 
     .line 249
-    invoke-virtual {v0}, Ljava/io/OutputStream;->flush()V
+    invoke-virtual {v3}, Ljava/io/OutputStream;->flush()V
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
@@ -6366,6 +6484,18 @@
 .end method
 
 .method private final sendHidReport(I[B)Z
+    .locals 2
+
+    const-wide/16 v0, 0x0
+
+    invoke-direct {p0, p1, p2, v0, v1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendHidReport(I[BJ)Z
+
+    move-result p1
+
+    return p1
+.end method
+
+.method private final sendHidReport(I[BJ)Z
     .locals 3
 
     const/4 v0, 0x3
@@ -6429,7 +6559,7 @@
     check-cast p1, Ljava/util/Map;
 
     .line 368
-    invoke-virtual {p0, p1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendCommand(Ljava/util/Map;)Z
+    invoke-direct {p0, p1, p3, p4}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendCommand(Ljava/util/Map;J)Z
 
     move-result p1
 
@@ -6765,6 +6895,13 @@
 
     .line 181
     :cond_0
+    iget-object v1, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->e01ClimateWire:Lcom/shilapi/xcertplay/E01ClimateWire;
+
+    if-eqz v1, :cond_1
+
+    invoke-virtual {v1}, Lcom/shilapi/xcertplay/E01ClimateWire;->close()V
+
+    :cond_1
     iget-object v1, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->socket:Ljava/net/Socket;
 
     check-cast v1, Ljava/io/Closeable;
@@ -6800,7 +6937,7 @@
 
     move-result v1
 
-    if-eqz v1, :cond_1
+    if-eqz v1, :cond_2
 
     .line 192
     :try_start_1
@@ -6820,13 +6957,26 @@
 
     invoke-static {v0, v2, v1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 
-    :cond_1
+    :cond_2
     :goto_1
     return-void
 .end method
 
 .method public final configureNavigationVoice(Landroid/content/Context;Z)V
     .locals 1
+
+    iget-object v0, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->e01ClimateWire:Lcom/shilapi/xcertplay/E01ClimateWire;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0}, Lcom/shilapi/xcertplay/E01ClimateWire;->close()V
+
+    :cond_0
+    invoke-static {p1}, Lcom/shilapi/xcertplay/E01ClimateWire;->prepare(Landroid/content/Context;)Lcom/shilapi/xcertplay/E01ClimateWire;
+
+    move-result-object v0
+
+    iput-object v0, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->e01ClimateWire:Lcom/shilapi/xcertplay/E01ClimateWire;
 
     invoke-static {p1, p2}, Lcom/shilapi/xcertplay/E01NavigationVoice;->forConnection(Landroid/content/Context;Z)Z
 
@@ -6911,6 +7061,14 @@
 
     .line 86
     iget-object v0, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->deviceBtMac:Ljava/lang/String;
+
+    return-object v0
+.end method
+
+.method public final getE01ClimateWire()Lcom/shilapi/xcertplay/E01ClimateWire;
+    .locals 1
+
+    iget-object v0, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->e01ClimateWire:Lcom/shilapi/xcertplay/E01ClimateWire;
 
     return-object v0
 .end method
@@ -7139,6 +7297,14 @@
     return-void
 .end method
 
+.method public final isE01WirelessTransport()Z
+    .locals 1
+
+    iget-boolean v0, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->e01WirelessTransport:Z
+
+    return v0
+.end method
+
 .method public final logDebug$shared_release(Ljava/lang/String;)V
     .locals 3
 
@@ -7248,7 +7414,7 @@
 .end method
 
 .method public final sendCommand(Ljava/util/Map;)Z
-    .locals 3
+    .locals 2
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
@@ -7260,38 +7426,13 @@
         }
     .end annotation
 
-    const-string v0, "command"
+    const-wide/16 v0, 0x0
 
-    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 212
-    iget-object v0, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->eventWriteLock:Ljava/lang/Object;
-
-    monitor-enter v0
-
-    const/4 v1, 0x2
-
-    const/4 v2, 0x0
-
-    .line 213
-    :try_start_0
-    invoke-static {p0, p1, v2, v1, v2}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendCommandLocked$default(Lcom/shilapi/xcertplay/airplay/AirPlaySession;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)Z
+    invoke-direct {p0, p1, v0, v1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendCommand(Ljava/util/Map;J)Z
 
     move-result p1
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-
-    .line 212
-    monitor-exit v0
 
     return p1
-
-    :catchall_0
-    move-exception p1
-
-    monitor-exit v0
-
-    throw p1
 .end method
 
 .method public final sendIapMessage([BJ)Z
@@ -7790,13 +7931,25 @@
 .end method
 
 .method public final sendTouch(Ljava/util/List;)Z
+    .locals 2
+
+    const-wide/16 v0, 0x0
+
+    invoke-virtual {p0, p1, v0, v1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendTouch(Ljava/util/List;J)Z
+
+    move-result p1
+
+    return p1
+.end method
+
+.method public final sendTouch(Ljava/util/List;J)Z
     .locals 11
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "(",
             "Ljava/util/List<",
             "Lcom/shilapi/xcertplay/airplay/AirPlayContact;",
-            ">;)Z"
+            ">;J)Z"
         }
     .end annotation
 
@@ -7927,11 +8080,13 @@
     const p1, 0x2a2a2a2a
 
     .line 265
-    invoke-direct {p0, p1, v1}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendHidReport(I[B)Z
+    invoke-direct {p0, p1, v1, p2, p3}, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->sendHidReport(I[BJ)Z
 
     move-result p1
 
     if-eqz p1, :cond_1
+
+    invoke-static {p2, p3, v2, v3}, Lcom/shilapi/xcertplay/E01SwipeInput;->sent(JJ)V
 
     .line 266
     sget-object v4, Lcom/shilapi/xcertplay/media/TouchLatencyProbe;->INSTANCE:Lcom/shilapi/xcertplay/media/TouchLatencyProbe;
@@ -8283,6 +8438,14 @@
 
     .line 86
     iput-object p1, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->deviceBtMac:Ljava/lang/String;
+
+    return-void
+.end method
+
+.method public final setE01WirelessTransport(Z)V
+    .locals 0
+
+    iput-boolean p1, p0, Lcom/shilapi/xcertplay/airplay/AirPlaySession;->e01WirelessTransport:Z
 
     return-void
 .end method
