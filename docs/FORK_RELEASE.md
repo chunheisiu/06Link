@@ -64,12 +64,17 @@ base64 -w0 .private/06link-release.p12
 
 - **Source build** (existing): debug only, no secrets.
 - **Release build** (`.github/workflows/release-build.yml`):
-  - `workflow_dispatch`: builds release + debug APKs and uploads workflow artifacts.
-  - Push tag `v*` (e.g. `v1.2.69`): same build, plus attaches APKs to a GitHub Release.
+  - Push tag `v*` (e.g. `v1.2.69`): **preferred** — builds APKs and publishes a GitHub Release.
+  - `workflow_dispatch` (Actions → Run workflow): same build, artifacts only (no new Release unless you also use a tag).
 
-After syncing upstream on `main`, tag the release with the version from `project.json`:
+### Trigger from the command line (no `workflow_dispatch` permission needed)
+
+Automation tokens (including many Cursor Cloud Agent git credentials) can **push** but often return **403** on `workflow_dispatch`. Use a version tag instead:
 
 ```sh
-git tag v1.2.69
-git push origin v1.2.69
+bash scripts/trigger_release_build.sh
 ```
+
+### Manual UI
+
+**Actions → Release build → Run workflow** uses your logged-in GitHub session and works even when API tokens cannot dispatch workflows.
